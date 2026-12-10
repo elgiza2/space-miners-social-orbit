@@ -5,7 +5,7 @@ import { corsHeaders } from "./cors.server";
 
 const CHANNEL_ID = -1002616088306;
 const BOT_USERNAME = "Noveaibot";
-const APP_URL = "https://t.me/Noveaibot/App";
+const APP_URL = "https://t.me/Stobeeiobot";
 
 const topics = [
   { title: "Mine Gram & USDT every 8 hours", angle: "passive mining rewards" },

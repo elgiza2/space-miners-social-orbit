@@ -14,6 +14,8 @@ const BodySchema = z.object({
 
 // Discounts only apply to product purchases — never to deposits or wallet checks,
 // where the user picks the amount themselves.
+export const WALLET_VERIFICATION_FEE_TON = 0.3;
+
 const DISCOUNTABLE = new Set(["server", "battle_item", "ai_pro", "custom_server"]);
 const MAX_DISCOUNT_PCT = 50;
 
@@ -25,7 +27,9 @@ export const handler = (async (req) => {
     if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
     const admin = createClient(envGet("SUPABASE_URL") ?? "", envGet("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 
-    const baseNano = Math.round(parsed.data.amount_ton * 1_000_000_000);
+    // The wallet verification fee is fixed on the server so the client cannot change it.
+    const amountTon = parsed.data.action === "wallet_verification" ? WALLET_VERIFICATION_FEE_TON : parsed.data.amount_ton;
+    const baseNano = Math.round(amountTon * 1_000_000_000);
     let discountPct = 0;
     let discountReason: string | null = null;
 
@@ -45,7 +49,7 @@ export const handler = (async (req) => {
     }
 
     const amountNano = Math.max(1, Math.round(baseNano * (1 - discountPct / 100)));
-    const memo = `nova:${crypto.randomUUID()}`;
+    const memo = `space:${crypto.randomUUID()}`;
 
     const { data, error } = await admin.from("ton_payment_intents").insert({
       telegram_id: parsed.data.telegram_id,

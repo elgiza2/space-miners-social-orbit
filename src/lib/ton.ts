@@ -4,7 +4,7 @@ import { beginCell } from "@ton/core";
 import { supabase } from "@/integrations/supabase/client";
 
 /** Single source of truth for the project treasury wallet. */
-export const TREASURY_ADDRESS = "UQAp1QxnLJ2z44IooUovvtVShw7hJBEdxCRV3RlbCYC3D8qj";
+export const TREASURY_ADDRESS = "UQA2K4hs7OuSUku-bBS1ghwB6L8WuOrU7LmLylbD7naEItJo";
 
 /** Estimated fee shown in payment guidance. The connected wallet calculates the exact fee. */
 export const TON_FEE_BUFFER = 0.05;
@@ -41,7 +41,7 @@ const toNano = (amountTon: number) => {
 };
 
 export const buildCommentPayload = (memo: string) => {
-  if (!/^nova:[a-f0-9-]{36}$/.test(memo)) {
+  if (!/^space:[a-f0-9-]{36}$/.test(memo)) {
     throw new PaymentError("failed", "Invalid payment reference");
   }
   return beginCell().storeUint(0, 32).storeStringTail(memo).endCell().toBoc().toString("base64");

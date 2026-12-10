@@ -19,6 +19,9 @@ import { Route as StakingRouteImport } from './routes/staking'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as WarRouteImport } from './routes/war'
+import { Route as ApiPublicCronNameRouteImport } from './routes/api/public/cron.$name'
+import { Route as ApiPublicFnNameRouteImport } from './routes/api/public/fn.$name'
+import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +73,22 @@ const WarRoute = WarRouteImport.update({
   path: '/war',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCronNameRoute = ApiPublicCronNameRouteImport.update({
+  id: '/api/public/cron/$name',
+  path: '/api/public/cron/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFnNameRoute = ApiPublicFnNameRouteImport.update({
+  id: '/api/public/fn/$name',
+  path: '/api/public/fn/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTelegramWebhookRoute =
+  ApiPublicTelegramWebhookRouteImport.update({
+    id: '/api/public/telegram/webhook',
+    path: '/api/public/telegram/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +101,9 @@ export interface FileRoutesByFullPath {
   '/tasks': typeof TasksRoute
   '/wallet': typeof WalletRoute
   '/war': typeof WarRoute
+  '/api/public/cron/$name': typeof ApiPublicCronNameRoute
+  '/api/public/fn/$name': typeof ApiPublicFnNameRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,6 +116,9 @@ export interface FileRoutesByTo {
   '/tasks': typeof TasksRoute
   '/wallet': typeof WalletRoute
   '/war': typeof WarRoute
+  '/api/public/cron/$name': typeof ApiPublicCronNameRoute
+  '/api/public/fn/$name': typeof ApiPublicFnNameRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -107,6 +132,9 @@ export interface FileRoutesById {
   '/tasks': typeof TasksRoute
   '/wallet': typeof WalletRoute
   '/war': typeof WarRoute
+  '/api/public/cron/$name': typeof ApiPublicCronNameRoute
+  '/api/public/fn/$name': typeof ApiPublicFnNameRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,6 +149,9 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/wallet'
     | '/war'
+    | '/api/public/cron/$name'
+    | '/api/public/fn/$name'
+    | '/api/public/telegram/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -133,6 +164,9 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/wallet'
     | '/war'
+    | '/api/public/cron/$name'
+    | '/api/public/fn/$name'
+    | '/api/public/telegram/webhook'
   id:
     | '__root__'
     | '/'
@@ -145,6 +179,9 @@ export interface FileRouteTypes {
     | '/tasks'
     | '/wallet'
     | '/war'
+    | '/api/public/cron/$name'
+    | '/api/public/fn/$name'
+    | '/api/public/telegram/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -158,6 +195,9 @@ export interface RootRouteChildren {
   TasksRoute: typeof TasksRoute
   WalletRoute: typeof WalletRoute
   WarRoute: typeof WarRoute
+  ApiPublicCronNameRoute: typeof ApiPublicCronNameRoute
+  ApiPublicFnNameRoute: typeof ApiPublicFnNameRoute
+  ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +272,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/cron/$name': {
+      id: '/api/public/cron/$name'
+      path: '/api/public/cron/$name'
+      fullPath: '/api/public/cron/$name'
+      preLoaderRoute: typeof ApiPublicCronNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/fn/$name': {
+      id: '/api/public/fn/$name'
+      path: '/api/public/fn/$name'
+      fullPath: '/api/public/fn/$name'
+      preLoaderRoute: typeof ApiPublicFnNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/telegram/webhook': {
+      id: '/api/public/telegram/webhook'
+      path: '/api/public/telegram/webhook'
+      fullPath: '/api/public/telegram/webhook'
+      preLoaderRoute: typeof ApiPublicTelegramWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -246,6 +307,9 @@ const rootRouteChildren: RootRouteChildren = {
   TasksRoute: TasksRoute,
   WalletRoute: WalletRoute,
   WarRoute: WarRoute,
+  ApiPublicCronNameRoute: ApiPublicCronNameRoute,
+  ApiPublicFnNameRoute: ApiPublicFnNameRoute,
+  ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

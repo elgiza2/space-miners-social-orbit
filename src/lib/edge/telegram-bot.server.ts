@@ -4,7 +4,7 @@ import { envGet } from "./env.server";
 import { createClient } from "@supabase/supabase-js";
 import { buildNotification, totalVariants, type NotificationTopic } from "./shared-notification-texts.server";
 
-const APP_URL = "https://t.me/Noveaibot/App";
+const APP_URL = "https://t.me/Stobeeiobot";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -665,7 +665,7 @@ export const handler = (async (req) => {
         const welcomeMarkup = {
           inline_keyboard: [
             [{ text: 'Open Nova AI', url: APP_URL }],
-            [{ text: 'Join Community', url: 'https://t.me/noveall' }],
+            [{ text: 'Join Community', url: 'https://t.me/noveoi' }],
           ]
         };
 

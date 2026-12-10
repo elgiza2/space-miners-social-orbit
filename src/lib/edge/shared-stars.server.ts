@@ -1,7 +1,7 @@
 // @ts-nocheck
 // Ported from a Supabase Edge Function; runs as a TanStack server module.
 import { envGet } from "./env.server";
-export const STARS_BOT_TOKEN = envGet("STARS_BOT_TOKEN") ?? "";
+const starsBotToken = () => envGet("STARS_BOT_TOKEN") || envGet("TELEGRAM_BOT_TOKEN") || "";
 export const STARS_BOT_USERNAME = "Goaccbot";
 
 export const corsHeaders = {
@@ -37,7 +37,7 @@ export const STARS_PRODUCTS: Record<string, StarsProduct> = {
 };
 
 export async function starsApi(method: string, payload: Record<string, unknown>) {
-  const res = await fetch(`https://api.telegram.org/bot${STARS_BOT_TOKEN}/${method}`, {
+  const res = await fetch(`https://api.telegram.org/bot${starsBotToken()}/${method}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

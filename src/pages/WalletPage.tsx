@@ -126,7 +126,7 @@ const WalletPage = () => {
 
   const gramPrice = markets["the-open-network"]?.price || TON_USD;
   const balances = [
-    { symbol: "$SPACE", balance: user.siriBalance, icon: NOVA_ICON, price: 0, usd: 0 },
+    { symbol: "$SPACE", balance: user.siriBalance, icon: NOVA_ICON, price: 0.1, usd: user.siriBalance * 0.1 },
     {
       symbol: "Gram",
       balance: user.tonBalance,

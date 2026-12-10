@@ -461,7 +461,7 @@ export const handler = (async (req) => {
               referral_code: newReferralCode,
               referred_by: referredBy,
               user_id: scopedUserId,
-              siri_balance: 10,
+              siri_balance: 100,
             });
 
             if (insertError && insertError.code !== '23505') {
@@ -475,7 +475,7 @@ export const handler = (async (req) => {
 
         const welcomeImageUrl = 'https://space-miners-social-orbit.vercel.app/images/start-welcome.jpg';
 
-        const welcomeText = `<b>Welcome to Space</b>\n\n🎁 You received <b>10 SPACE</b> as a welcome bonus.\n\nMine $SPACE, TON, and USDT every eight hours. Upgrade your mining capacity. Invite friends. Earn more. Simple. Powerful. Rewarding. Start today.`;
+        const welcomeText = `<b>Welcome to Space</b>\n\n🎁 You received <b>100 SPACE ($10)</b> as a welcome bonus.\n\nMine $SPACE, TON, and USDT every eight hours. Upgrade your mining capacity. Invite friends. Earn more. Simple. Powerful. Rewarding. Start today.`;
 
 
         const welcomeMarkup = {

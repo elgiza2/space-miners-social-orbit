@@ -3,9 +3,8 @@
 import { envGet } from "./env.server";
 import { createClient } from "@supabase/supabase-js";
 import { buildNotification, totalVariants, type NotificationTopic } from "./shared-notification-texts.server";
-import welcomeImageAsset from "@/assets/space-start.png.asset.json";
 
-const APP_URL = "https://t.me/Stobeeiobot";
+const APP_URL = "https://t.me/Stobeeiobot?startapp";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -473,20 +472,7 @@ export const handler = (async (req) => {
           // Don't block the welcome message
         }
 
-        // Get welcome image from admin config (falls back to default Space banner)
-        const DEFAULT_WELCOME_IMAGE = `https://space-miners-social-orbit.lovable.app${welcomeImageAsset.url}`;
-        let welcomeImageUrl = DEFAULT_WELCOME_IMAGE;
-        try {
-          const { data: adminConfig } = await supabase
-            .from('telegram_admins')
-            .select('welcome_image_url')
-            .not('welcome_image_url', 'is', null)
-            .neq('welcome_image_url', '')
-            .limit(1);
-          welcomeImageUrl = adminConfig?.[0]?.welcome_image_url || DEFAULT_WELCOME_IMAGE;
-        } catch (e) {
-          console.error("Failed to get welcome image:", e);
-        }
+        const welcomeImageUrl = 'https://space-miners-social-orbit.vercel.app/images/start-welcome.jpg';
 
         const welcomeText = `<b>Welcome to Space</b>\n\nMine $SPACE, TON, and USDT every eight hours. Upgrade your mining capacity. Invite friends. Earn more. Simple. Powerful. Rewarding. Start today .`;
 

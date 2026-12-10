@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Former Supabase Edge Functions live in `src/lib/edge/*.server.ts` and are served by `src/routes/api/public/fn.$name.ts` (browser-callable allowlist), `api/public/telegram/webhook.ts` (Telegram, secret-token verified) and `api/public/cron.$name.ts` (cron secret). Why: this stack does not deploy edge functions.
+- Payment rules (payout wallet, wallet verification fee) live in `src/lib/payment-rules.ts`; server code must use them. Why: one source of truth, covered by tests.
+- Database tables are read-only to the browser; all writes go through SECURITY DEFINER game functions or service-role server code. Why: balances must not be editable by clients.
+- tsconfig uses the imported project's looser strictness flags. Why: the imported code was written against them.

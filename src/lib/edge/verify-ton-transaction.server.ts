@@ -6,7 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Cell } from "@ton/core";
 import { z } from "zod/v3";
 
-const TREASURY = "UQA2K4hs7OuSUku-bBS1ghwB6L8WuOrU7LmLylbD7naEItJo";
+import { TREASURY_ADDRESS as TREASURY } from "../payment-rules";
 const BodySchema = z.object({
   intent_id: z.string().uuid(),
   // Optional: some wallets (especially inside Telegram) never return the signed

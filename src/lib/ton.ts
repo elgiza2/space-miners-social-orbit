@@ -5,7 +5,8 @@ import { beginCell } from "@ton/core";
 import { supabase } from "@/integrations/supabase/client";
 
 /** Single source of truth for the project treasury wallet. */
-export const TREASURY_ADDRESS = "UQA2K4hs7OuSUku-bBS1ghwB6L8WuOrU7LmLylbD7naEItJo";
+export { TREASURY_ADDRESS } from "@/lib/payment-rules";
+import { TREASURY_ADDRESS } from "@/lib/payment-rules";
 
 /** Estimated fee shown in payment guidance. The connected wallet calculates the exact fee. */
 export const TON_FEE_BUFFER = 0.05;

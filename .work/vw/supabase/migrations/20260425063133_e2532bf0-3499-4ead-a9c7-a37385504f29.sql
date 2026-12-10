@@ -1,1 +1,0 @@
-ALTER TABLE public.profiles ALTER COLUMN usdt_balance SET DEFAULT 10000;

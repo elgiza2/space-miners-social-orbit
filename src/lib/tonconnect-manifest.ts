@@ -1,5 +1,5 @@
 const PUBLIC_MANIFEST_ENDPOINT =
-  "https://iqosbhbbyzqozfgpthyj.supabase.co/functions/v1/tonconnect-manifest";
+  "/api/public/fn/tonconnect-manifest";
 
 // Origin baked in at build time (see vite.config.ts). The static manifest in
 // dist/ is generated for exactly this origin.
@@ -26,10 +26,7 @@ export function resolveTonManifestUrl(): string {
     const { origin, protocol } = window.location;
 
     if (protocol === "https:") {
-      if (origin === buildOrigin()) {
-        return `${origin}/tonconnect-manifest.json`;
-      }
-      return `${PUBLIC_MANIFEST_ENDPOINT}?origin=${encodeURIComponent(origin)}`;
+      return `${origin}${PUBLIC_MANIFEST_ENDPOINT}?origin=${encodeURIComponent(origin)}`;
     }
   }
 

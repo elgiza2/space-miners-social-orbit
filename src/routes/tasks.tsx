@@ -5,8 +5,8 @@ export const Route = createFileRoute("/tasks")({
   component: Page,
   head: () => ({
     meta: [
-      { title: "Nova AI - Mine, Battle & Earn Gram" },
-      { name: "description", content: "Nova AI: mine NOVA, battle monsters, and earn Gram cryptocurrency" },
+      { title: "Space - Mine, Battle & Earn Gram" },
+      { name: "description", content: "Space: mine SPACE, battle monsters, and earn Gram cryptocurrency" },
     ],
   }),
 });

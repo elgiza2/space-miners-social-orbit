@@ -12,7 +12,7 @@ const topics = [
   { title: "Battle monsters, earn Gram", angle: "PvE boss battles with real Gram prize pool" },
   { title: "Invite friends, earn 50% forever", angle: "lifetime referral commission" },
   { title: "Buy servers, multiply your mining", angle: "server NFTs that boost mining" },
-  { title: "Daily tasks = daily rewards", angle: "free SIRI, Gram, USDT from tasks" },
+  { title: "Daily tasks = daily rewards", angle: "free SPACE, Gram, USDT from tasks" },
   { title: "Climb the leaderboard", angle: "compete for top damage rewards" },
 ];
 

@@ -202,19 +202,19 @@ export const handler = (async (req) => {
     const adminPanelText = async () => {
       const s = await adminStats();
       return (
-        `<b>Nova Admin Panel</b>\n\n` +
+        `<b>Space Admin Panel</b>\n\n` +
         `Total users: ${s.users}\n` +
         `New users (24h): ${s.newUsers}\n` +
-        `Active Nova tasks: ${s.tasks}\n` +
+        `Active Space tasks: ${s.tasks}\n` +
         `Pending withdrawals: ${s.pendingWithdrawals}\n\n` +
-        `Use the buttons below to manage Nova tasks.`
+        `Use the buttons below to manage Space tasks.`
       );
     };
 
     const adminKeyboard = {
       inline_keyboard: [
-        [{ text: 'Add Nova task', callback_data: 'adm_add' }],
-        [{ text: 'Nova tasks', callback_data: 'adm_tasks' }],
+        [{ text: 'Add Space task', callback_data: 'adm_add' }],
+        [{ text: 'Space tasks', callback_data: 'adm_tasks' }],
         [{ text: 'Refresh stats', callback_data: 'adm_stats' }],
       ],
     };
@@ -227,8 +227,8 @@ export const handler = (async (req) => {
       const rows = data ?? [];
       if (rows.length === 0) {
         return {
-          text: '<b>Nova Tasks</b>\n\nNo tasks yet.',
-          markup: { inline_keyboard: [[{ text: 'Add Nova task', callback_data: 'adm_add' }]] },
+          text: '<b>Space Tasks</b>\n\nNo tasks yet.',
+          markup: { inline_keyboard: [[{ text: 'Add Space task', callback_data: 'adm_add' }]] },
         };
       }
       const text = rows
@@ -239,16 +239,16 @@ export const handler = (async (req) => {
           ...rows.slice(0, 20).map((t: any, i: number) => [
             { text: `Delete ${i + 1}`, callback_data: `adm_del:${t.id}` },
           ]),
-          [{ text: 'Add Nova task', callback_data: 'adm_add' }],
+          [{ text: 'Add Space task', callback_data: 'adm_add' }],
         ],
       };
-      return { text: `<b>Nova Tasks</b>\n\n${text}`, markup };
+      return { text: `<b>Space Tasks</b>\n\n${text}`, markup };
     };
 
     const cancelRow = [{ text: 'Cancel', callback_data: 'adm_cancel' }];
 
     const draftSummary = (d: any) =>
-      `<b>New Nova Task</b>\n\n` +
+      `<b>New Space Task</b>\n\n` +
       `Title: ${d.title || '-'}\n` +
       `Link: ${d.link || 'none'}\n` +
       `Reward: ${d.reward ?? '-'} ${(d.rewardType || '').toUpperCase()}`;
@@ -278,7 +278,7 @@ export const handler = (async (req) => {
           reply_markup: {
             inline_keyboard: [
               [
-                { text: '$NOVA', callback_data: 'adm_type:siri' },
+                { text: '$SPACE', callback_data: 'adm_type:siri' },
                 { text: 'TON', callback_data: 'adm_type:ton' },
                 { text: 'USDT', callback_data: 'adm_type:usdt' },
               ],
@@ -311,7 +311,7 @@ export const handler = (async (req) => {
       }
       return tg('sendMessage', {
         chat_id: chat,
-        text: `${draftSummary(d)}\n\nSave this Nova task?`,
+        text: `${draftSummary(d)}\n\nSave this Space task?`,
         parse_mode: 'HTML',
         reply_markup: {
           inline_keyboard: [[{ text: 'Save task', callback_data: 'adm_save' }], cancelRow],
@@ -332,7 +332,7 @@ export const handler = (async (req) => {
       await clearDraft(tgId);
       await tg('sendMessage', {
         chat_id: chat,
-        text: error ? `Failed: ${error.message}` : `Nova task added: ${d.title} - ${d.reward} ${String(d.rewardType).toUpperCase()}`,
+        text: error ? `Failed: ${error.message}` : `Space task added: ${d.title} - ${d.reward} ${String(d.rewardType).toUpperCase()}`,
         reply_markup: adminKeyboard,
       });
     };
@@ -381,7 +381,7 @@ export const handler = (async (req) => {
         } else if (data.startsWith('adm_del:')) {
           const id = data.slice(8);
           const { error } = await supabase.from('tasks').delete().eq('id', id);
-          await tg('sendMessage', { chat_id: cqChat, text: error ? `Delete failed: ${error.message}` : 'Nova task deleted.', reply_markup: adminKeyboard });
+          await tg('sendMessage', { chat_id: cqChat, text: error ? `Delete failed: ${error.message}` : 'Space task deleted.', reply_markup: adminKeyboard });
         }
       }
       await tg('answerCallbackQuery', { callback_query_id: cq.id });
@@ -390,7 +390,7 @@ export const handler = (async (req) => {
 
     // ---- Telegram Stars payments ----
     const STARS_PRODUCTS: Record<string, { id: string; title: string; description: string; stars: number; usdt: number; aiPro?: boolean }> = {
-      ai_pro: { id: 'ai_pro', title: 'Nova AI Pro — 30 days', description: 'Unlimited chat, images and videos for 30 days.', stars: 667, usdt: 0, aiPro: true },
+      ai_pro: { id: 'ai_pro', title: 'Space Pro — 30 days', description: 'Unlimited chat, images and videos for 30 days.', stars: 667, usdt: 0, aiPro: true },
       usdt_5: { id: 'usdt_5', title: '5 USDT top-up', description: 'Add 5 USDT to your in-game balance.', stars: 334, usdt: 5 },
       usdt_10: { id: 'usdt_10', title: '10 USDT top-up', description: 'Add 10 USDT to your in-game balance.', stars: 667, usdt: 10 },
       usdt_25: { id: 'usdt_25', title: '25 USDT top-up', description: 'Add 25 USDT to your in-game balance.', stars: 1667, usdt: 25 },
@@ -609,7 +609,7 @@ export const handler = (async (req) => {
             .limit(1);
 
           if (!existing || existing.length === 0) {
-            const newReferralCode = `SIRI${userId}${Date.now().toString(36)}`.toUpperCase();
+            const newReferralCode = `SPACE${userId}${Date.now().toString(36)}`.toUpperCase();
             
             // Build deterministic UUID from telegram ID
             const hex = Math.abs(Math.trunc(userId)).toString(16).padStart(32, '0').slice(-32);
@@ -644,7 +644,7 @@ export const handler = (async (req) => {
           // Don't block the welcome message
         }
 
-        // Get welcome image from admin config (falls back to default Nova banner)
+        // Get welcome image from admin config (falls back to default Space banner)
         const DEFAULT_WELCOME_IMAGE = 'https://project--c73d4246-57f5-4613-a5ff-86a529d241dd.lovable.app/images/nova-icon.jpg';
         let welcomeImageUrl = DEFAULT_WELCOME_IMAGE;
         try {
@@ -659,12 +659,12 @@ export const handler = (async (req) => {
           console.error("Failed to get welcome image:", e);
         }
 
-        const welcomeText = `<b>Welcome to Nova</b>\n\nMine $NOVA, TON, and USDT every eight hours. Upgrade your mining capacity. Invite friends. Earn more. Simple. Powerful. Rewarding. Start today .`;
+        const welcomeText = `<b>Welcome to Space</b>\n\nMine $SPACE, TON, and USDT every eight hours. Upgrade your mining capacity. Invite friends. Earn more. Simple. Powerful. Rewarding. Start today .`;
 
 
         const welcomeMarkup = {
           inline_keyboard: [
-            [{ text: 'Open Nova AI', url: APP_URL }],
+            [{ text: 'Open Space', url: APP_URL }],
             [{ text: 'Join Community', url: 'https://t.me/noveoi' }],
           ]
         };

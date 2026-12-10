@@ -21,7 +21,7 @@ const NOVA_ICON = "/images/nova-icon.jpg";
 
 const TON_ICON = "/images/gram-icon.png";
 const USDT_ICON = "/images/usdt.png";
-const VERIFY_AMOUNT_DEFAULT = 30;
+const VERIFY_AMOUNT_DEFAULT = 0.3;
 const NFT_MIN_GRAM = 4;
 const STAKE_MIN_GRAM = 15;
 const WITHDRAW_FEE_GRAM = 30;
@@ -135,7 +135,7 @@ const WalletPage = () => {
 
   const gramPrice = markets["the-open-network"]?.price || TON_USD;
   const balances = [
-    { symbol: "$NOVA", balance: user.siriBalance, icon: NOVA_ICON, price: 0, usd: 0 },
+    { symbol: "$SPACE", balance: user.siriBalance, icon: NOVA_ICON, price: 0, usd: 0 },
     {
       symbol: "Gram",
       balance: user.tonBalance,
@@ -349,7 +349,7 @@ const WalletPage = () => {
               <p className="font-display text-base text-foreground">
                 {b.balance.toLocaleString("en-US", { maximumFractionDigits: 4 })}
               </p>
-              {b.symbol !== "$NOVA" && (
+              {b.symbol !== "$SPACE" && (
                 <p className="text-[11px] text-muted-foreground">
                   ≈ ${b.usd.toLocaleString("en-US", { maximumFractionDigits: 2 })}
                 </p>

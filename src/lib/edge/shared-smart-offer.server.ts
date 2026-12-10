@@ -32,7 +32,7 @@ const OFFER_SCHEMA = {
 } as const;
 
 const SYSTEM_PROMPT = [
-  "You are the revenue strategist of Nova, a Telegram TON mini-app where players buy mining servers, battle items and an AI Pro plan with TON (called Gram in-app).",
+  "You are the revenue strategist of Space, a Telegram TON mini-app where players buy mining servers, battle items and an AI Pro plan with TON (called Gram in-app).",
   "Design ONE personalised, honest, 24-hour offer that maximises the chance this player pays today.",
   "bonus_pct is an EXTRA discount stacked on top of the loyalty discount the player already has:",
   "- 0-3 for players who already buy often.",

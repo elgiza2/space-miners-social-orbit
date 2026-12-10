@@ -11,8 +11,6 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const DEFAULT_ORIGIN = "https://www.megsy.online";
-const ICON_URL = "https://www.megsy.online/images/nova-logo.png";
 
 const ALLOWED_HOST_SUFFIXES = [
   ".lovable.app",
@@ -23,7 +21,8 @@ const ALLOWED_HOST_SUFFIXES = [
   ".netlify.app",
 ];
 
-function safeOrigin(raw: string | null): string {
+function safeOrigin(raw: string | null, fallback: string): string {
+  const DEFAULT_ORIGIN = fallback;
   if (!raw) return DEFAULT_ORIGIN;
   try {
     const parsed = new URL(raw);
@@ -42,12 +41,12 @@ export const handler = ((req) => {
   }
 
   const url = new URL(req.url);
-  const origin = safeOrigin(url.searchParams.get("origin"));
+  const origin = safeOrigin(url.searchParams.get("origin"), url.origin);
 
   const manifest = {
     url: origin,
-    name: "Nova Coin",
-    iconUrl: ICON_URL,
+    name: "Space",
+    iconUrl: `${origin}/favicon.png`,
     termsOfUseUrl: origin,
     privacyPolicyUrl: origin,
   };

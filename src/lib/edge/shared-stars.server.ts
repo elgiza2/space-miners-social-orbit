@@ -25,7 +25,7 @@ export type StarsProduct = {
 export const STARS_PRODUCTS: Record<string, StarsProduct> = {
   ai_pro: {
     id: "ai_pro",
-    title: "Nova AI Pro — 30 days",
+    title: "Space Pro — 30 days",
     description: "Unlimited chat, images and videos for 30 days.",
     stars: 667,
     usdt: 0,

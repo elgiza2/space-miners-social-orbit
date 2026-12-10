@@ -1,3 +1,4 @@
+import { fnUrl } from "@/lib/fn-client";
 import { SUPABASE_PROJECT_ID, SUPABASE_PUBLISHABLE_KEY } from "@/lib/supabase-config";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -208,7 +209,7 @@ export const verifyTonOnChain = async (
   sender?: string | null,
 ): Promise<{ verified: boolean; tx_hash?: string; error?: string }> => {
   const projectId = SUPABASE_PROJECT_ID;
-  const res = await fetch(`https://${projectId}.supabase.co/functions/v1/verify-ton-transaction`, {
+  const res = await fetch(fnUrl("verify-ton-transaction"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

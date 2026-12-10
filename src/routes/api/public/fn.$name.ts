@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { corsHeaders } from "@/lib/edge/cors.server";
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+};
 
 const handle = async (request: Request, name: string): Promise<Response> => {
   const { PUBLIC_FUNCTIONS, runFunction } = await import("@/lib/edge/registry.server");

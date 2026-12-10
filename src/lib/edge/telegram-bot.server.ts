@@ -645,7 +645,7 @@ export const handler = (async (req) => {
         }
 
         // Get welcome image from admin config (falls back to default Space banner)
-        const DEFAULT_WELCOME_IMAGE = 'https://project--c73d4246-57f5-4613-a5ff-86a529d241dd.lovable.app/images/nova-icon.jpg';
+        const DEFAULT_WELCOME_IMAGE = 'https://SPACE_HOST/images/space-banner.jpg';
         let welcomeImageUrl = DEFAULT_WELCOME_IMAGE;
         try {
           const { data: adminConfig } = await supabase

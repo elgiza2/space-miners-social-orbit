@@ -14,7 +14,7 @@ const BodySchema = z.object({
 
 // Discounts only apply to product purchases — never to deposits or wallet checks,
 // where the user picks the amount themselves.
-export const WALLET_VERIFICATION_FEE_TON = 0.3;
+import { chargeAmountTon } from "../payment-rules";
 
 const DISCOUNTABLE = new Set(["server", "battle_item", "ai_pro", "custom_server"]);
 const MAX_DISCOUNT_PCT = 50;
@@ -28,7 +28,7 @@ export const handler = (async (req) => {
     const admin = createClient(envGet("SUPABASE_URL") ?? "", envGet("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 
     // The wallet verification fee is fixed on the server so the client cannot change it.
-    const amountTon = parsed.data.action === "wallet_verification" ? WALLET_VERIFICATION_FEE_TON : parsed.data.amount_ton;
+    const amountTon = chargeAmountTon(parsed.data.action, parsed.data.amount_ton);
     const baseNano = Math.round(amountTon * 1_000_000_000);
     let discountPct = 0;
     let discountReason: string | null = null;

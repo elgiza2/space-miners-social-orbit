@@ -44,7 +44,6 @@ export const PUBLIC_FUNCTIONS = new Set([
   "ai-subscription",
   "ai-deapi",
   "generate-nft",
-  "telegram-bot",
 ]);
 
 /** Functions only scheduled jobs may run. */

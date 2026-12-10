@@ -12,8 +12,7 @@ import { Power, Lock, ArrowDownToLine, ArrowUpFromLine, ShieldCheck, Copy } from
 import { useNavigate } from "@tanstack/react-router";
 import { PaymentError, sendTonPayment, TON_FEE_BUFFER } from "@/lib/ton";
 import { creditDepositWithIntent, isWalletVerified, requestWithdrawal, verifyTonOnChain, verifyWalletWithIntent } from "@/lib/game-api";
-import { payWithStars, STARS_PRICES, type StarsProductId } from "@/lib/stars";
-import TelegramStar from "@/components/TelegramStar";
+import { WITHDRAWAL_FEE_TON } from "@/lib/payment-rules";
 import { useCoinPrices, formatUsd } from "@/hooks/use-coin-prices";
 
 const NOVA_ICON = "/images/nova-icon.jpg";
@@ -24,15 +23,8 @@ const USDT_ICON = "/images/usdt.png";
 const VERIFY_AMOUNT_DEFAULT = 0.3;
 const NFT_MIN_GRAM = 4;
 const STAKE_MIN_GRAM = 15;
-const WITHDRAW_FEE_GRAM = 30;
 const TON_USD = 3.5;
 const REQUIRED_ATTACKS = 50;
-
-const STAR_PACKS: { id: StarsProductId; usdt: number }[] = [
-  { id: "usdt_5", usdt: 5 },
-  { id: "usdt_10", usdt: 10 },
-  { id: "usdt_25", usdt: 25 },
-];
 
 const WalletPage = () => {
   const { user, refreshProfile } = useApp();
@@ -46,7 +38,6 @@ const WalletPage = () => {
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [withdrawCurrency, setWithdrawCurrency] = useState<"ton" | "usdt">("ton");
   const [depositAmount, setDepositAmount] = useState("");
-  const [starBusy, setStarBusy] = useState(false);
   const [verifyOpen, setVerifyOpen] = useState(false);
   const [whyOpen, setWhyOpen] = useState(false);
   const [reqOpen, setReqOpen] = useState<"nft" | "stake" | null>(null);
@@ -202,29 +193,6 @@ const WalletPage = () => {
     return await handleWithdrawInner();
   };
 
-  const handleStarsTopUp = async (product: StarsProductId) => {
-    setStarBusy(true);
-    try {
-      const status = await payWithStars(product, user.profileId, user.telegramUser.id);
-      if (status === "paid") {
-        toast({ title: "Payment received", description: "Your balance has been topped up" });
-        setDepositOpen(false);
-      } else if (status === "cancelled") {
-        toast({ title: "Payment cancelled" });
-      } else {
-        toast({ title: "Finish the payment in Telegram" });
-      }
-    } catch (err) {
-      toast({
-        title: "Stars payment failed",
-        description: err instanceof Error ? err.message : "Please try again",
-        variant: "destructive",
-      });
-    } finally {
-      setStarBusy(false);
-    }
-  };
-
   const handleWithdrawInner = async () => {
     const amount = parseFloat(withdrawAmount);
     const min = 1;
@@ -236,14 +204,16 @@ const WalletPage = () => {
     if (!res?.success) {
       const messages: Record<string, string> = {
         wallet_not_verified: "Verify your wallet first",
-        insufficient_balance: "Your balance is not enough for this withdrawal",
+        insufficient_balance: "Your balance is not enough for this withdrawal and its 0.3 Gram fee",
+        insufficient_fee_balance: "You need 0.3 Gram in your Gram balance to cover the withdrawal fee",
         pending_request_exists: "You already have a pending withdrawal for this currency",
         no_wallet: "Connect your TON wallet first",
       };
       toast({ title: "Withdrawal failed", description: messages[res?.error ?? ""] ?? "Please try again", variant: "destructive" });
       return;
     }
-    toast({ title: "Withdrawal Requested", description: `${amount} ${withdrawCurrency.toUpperCase()} submitted` });
+    await refreshProfile();
+    toast({ title: "Withdrawal Requested", description: `${amount} ${withdrawCurrency.toUpperCase()} submitted with a ${WITHDRAWAL_FEE_TON} Gram fee` });
     setWithdrawOpen(false);
     setWithdrawAmount("");
   };
@@ -438,30 +408,6 @@ const WalletPage = () => {
               Send deposit
             </Button>
 
-            <div className="relative z-10 mt-6">
-              <p className="text-center text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
-                or pay with Telegram Stars
-              </p>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {STAR_PACKS.map((pack) => (
-                  <button
-                    key={pack.id}
-                    type="button"
-                    disabled={starBusy}
-                    onClick={() => void handleStarsTopUp(pack.id)}
-                    className="rounded-2xl border border-border bg-secondary px-2 py-3 text-center transition-colors hover:bg-muted disabled:opacity-50"
-                  >
-                    <span className="block font-display text-[15px] font-medium text-foreground">
-                      {pack.usdt} USDT
-                    </span>
-                    <span className="mt-0.5 flex items-center justify-center gap-1 text-[11px] text-muted-foreground">
-                      <TelegramStar className="h-3.5 w-3.5" />
-                      {STARS_PRICES[pack.id]}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
           </div>
         </DialogContent>
       </Dialog>
@@ -508,7 +454,8 @@ const WalletPage = () => {
             />
             <div className="relative z-10 mt-3 rounded-2xl border border-border bg-secondary px-4 py-3 text-center">
               <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Withdrawal fee</p>
-              <p className="mt-1 font-display text-[18px] font-medium text-gradient-primary">{WITHDRAW_FEE_GRAM} Gram</p>
+              <p className="mt-1 font-display text-[18px] font-medium text-gradient-primary">{WITHDRAWAL_FEE_TON} Gram</p>
+              <p className="mt-1 text-[10px] text-muted-foreground">Deducted from your Gram balance</p>
             </div>
             <Button
               onClick={handleWithdraw}

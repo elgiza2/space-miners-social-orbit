@@ -20,11 +20,9 @@ import { useTonConnectUI } from "@tonconnect/ui-react";
 import { useApp } from "@/context/AppContext";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/lib/supabase-config";
 import { supabase } from "@/integrations/supabase/client";
-import { payWithStars, STARS_PRICES } from "@/lib/stars";
 import { PaymentError, sendTonPayment } from "@/lib/ton";
 import { usePaymentDiscount } from "@/hooks/use-payment-discount";
 import { verifyTonOnChain } from "@/lib/game-api";
-import TelegramStar from "@/components/TelegramStar";
 import { setNavRevealed, useNavRevealed } from "@/hooks/use-nav-reveal";
 import { cn } from "@/lib/utils";
 import {
@@ -271,27 +269,6 @@ export default function AiPage() {
 
   const runChat = async (history: Msg[], replyId: string) => {
     return await runChatInner(history, replyId);
-  };
-
-  const subscribeWithStars = async () => {
-    setBuying(true);
-    try {
-      const status = await payWithStars("ai_pro", profileId, user?.telegramUser?.id);
-      if (status === "paid") {
-        toast.success("Pro activated — unlimited for 30 days");
-        setPlanOpen(false);
-        await loadSubscription();
-        void refreshProfile?.();
-      } else if (status === "cancelled") {
-        toast("Payment cancelled");
-      } else {
-        toast("Complete the payment in Telegram to activate Pro");
-      }
-    } catch (e: any) {
-      toast.error(e?.message ?? "Could not start the Stars payment");
-    } finally {
-      setBuying(false);
-    }
   };
 
   const runChatInner = async (history: Msg[], replyId: string) => {
@@ -864,15 +841,6 @@ export default function AiPage() {
                   >
                     {buying && <Loader2 className="h-4 w-4 animate-spin" />}
                     Pay {proPrice} TON
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void subscribeWithStars()}
-                    disabled={buying}
-                    className="liquid-press flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-border bg-[hsl(0_0%_100%/0.72)] font-display text-[14px] font-medium text-foreground disabled:opacity-60"
-                  >
-                    <TelegramStar className="h-4 w-4" />
-                    Pay with {Math.max(1, Math.round(STARS_PRICES.ai_pro * (1 - discount.discount_pct / 100)))} Telegram Stars
                   </button>
                 </div>
               )}

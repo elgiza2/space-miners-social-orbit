@@ -3,6 +3,7 @@
 import { envGet } from "./env.server";
 import { createClient } from "@supabase/supabase-js";
 import { buildNotification, totalVariants, type NotificationTopic } from "./shared-notification-texts.server";
+import welcomeImageAsset from "@/assets/space-start.png.asset.json";
 
 const APP_URL = "https://t.me/Stobeeiobot";
 
@@ -120,34 +121,6 @@ export const handler = (async (req) => {
       });
       return await r.json();
     };
-
-    // Telegram Stars are credited to the bot that issues the invoice, so all
-    // payment traffic (invoices, pre-checkout, receipts) goes through the
-    // dedicated stars bot when its token is configured.
-    const STARS_BOT_TOKEN = envGet('TELEGRAM_STARS_BOT_TOKEN') || TELEGRAM_BOT_TOKEN;
-    const STARS_BASE_URL = `https://api.telegram.org/bot${STARS_BOT_TOKEN}`;
-    const starsTg = async (method: string, payload: Record<string, unknown>) => {
-      const r = await fetch(`${STARS_BASE_URL}/${method}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      return await r.json();
-    };
-
-    // Registers the stars bot webhook on this function so payment updates
-    // (pre_checkout_query / successful_payment) reach us. Setup-only helper.
-    if (body?.task === 'stars_setup') {
-      const me = await starsTg('getMe', {});
-      const hook = await starsTg('setWebhook', {
-        url: `${SUPABASE_URL}/functions/v1/telegram-bot`,
-        allowed_updates: ['message', 'pre_checkout_query', 'callback_query'],
-      });
-      const info = await starsTg('getWebhookInfo', {});
-      return new Response(JSON.stringify({ me: me?.result, hook, info: info?.result }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
 
 
 
@@ -388,153 +361,9 @@ export const handler = (async (req) => {
       return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    // ---- Telegram Stars payments ----
-    const STARS_PRODUCTS: Record<string, { id: string; title: string; description: string; stars: number; usdt: number; aiPro?: boolean }> = {
-      ai_pro: { id: 'ai_pro', title: 'Space Pro — 30 days', description: 'Unlimited chat, images and videos for 30 days.', stars: 667, usdt: 0, aiPro: true },
-      usdt_5: { id: 'usdt_5', title: '5 USDT top-up', description: 'Add 5 USDT to your in-game balance.', stars: 334, usdt: 5 },
-      usdt_10: { id: 'usdt_10', title: '10 USDT top-up', description: 'Add 10 USDT to your in-game balance.', stars: 667, usdt: 10 },
-      usdt_25: { id: 'usdt_25', title: '25 USDT top-up', description: 'Add 25 USDT to your in-game balance.', stars: 1667, usdt: 25 },
-    };
-    const starsForTon = (priceTon: number) => Math.max(1, Math.round((priceTon * 3.5) / 0.015));
-
-    if (body.pre_checkout_query) {
-      await starsTg('answerPreCheckoutQuery', { pre_checkout_query_id: body.pre_checkout_query.id, ok: true });
-      return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-    }
-
-    const successfulPayment = body.message?.successful_payment;
-    if (successfulPayment) {
-      const payload = String(successfulPayment.invoice_payload ?? '');
-      const { data: rows } = await supabase.from('star_payments').select('*').eq('payload', payload).limit(1);
-      const row = rows?.[0];
-
-      if (row && row.status !== 'paid') {
-        if (String(row.product).startsWith('server:')) {
-          const serverId = String(row.product).slice('server:'.length);
-          const { data: server } = await supabase.from('servers').select('price_ton').eq('id', serverId).maybeSingle();
-          await supabase.rpc('purchase_server_for_telegram', {
-            _telegram_id: row.telegram_id,
-            _server_id: serverId,
-            _ton_paid: Number(server?.price_ton ?? 0),
-            _wallet_address: null,
-            _tx_hash: successfulPayment.telegram_payment_charge_id ?? null,
-          });
-        }
-
-        const product = STARS_PRODUCTS[row.product];
-        if (product?.aiPro) {
-          await supabase.rpc('ai_activate_plan', { _profile_id: row.profile_id, _plan: 'unlimited', _price: 0 });
-        }
-        if (product && product.usdt > 0) {
-          const { data: profile } = await supabase.from('profiles').select('usdt_balance').eq('id', row.profile_id).maybeSingle();
-          await supabase
-            .from('profiles')
-            .update({ usdt_balance: Number(profile?.usdt_balance ?? 0) + product.usdt })
-            .eq('id', row.profile_id);
-        }
-
-        await supabase
-          .from('star_payments')
-          .update({
-            status: 'paid',
-            paid_at: new Date().toISOString(),
-            charge_id: successfulPayment.telegram_payment_charge_id ?? null,
-            meta: successfulPayment,
-          })
-          .eq('id', row.id);
-
-        await starsTg('sendMessage', {
-          chat_id: body.message.chat.id,
-          text: `✅ Payment received — ${product?.title ?? row.product} is now active.`,
-        });
-
-        const { data: admins } = await supabase.from('bot_admins').select('telegram_id');
-        const adminText =
-          `<b>New Telegram Stars payment</b>\n` +
-          `Amount: <b>${Number(successfulPayment.total_amount ?? 0)} Stars</b>\n` +
-          `Product: <b>${String(product?.title ?? row.product).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</b>\n` +
-          `User: <code>${row.telegram_id}</code>\n` +
-          `Charge: <code>${String(successfulPayment.telegram_payment_charge_id ?? '')}</code>`;
-        await Promise.allSettled((admins ?? []).map((admin: { telegram_id: number }) => tg('sendMessage', {
-          chat_id: admin.telegram_id,
-          text: adminText,
-          parse_mode: 'HTML',
-        })));
-      }
-
-      return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-    }
-
-    if (body.action === 'starsInvoice') {
-      const profileId = typeof body.profileId === 'string' ? body.profileId : null;
-      const telegramId = Number(body.telegramId) || null;
-      if (!profileId) {
-        return new Response(JSON.stringify({ error: 'Missing profile' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-      }
-
-      const requested = String(body.product ?? '');
-      let product = STARS_PRODUCTS[requested];
-
-      if (!product && requested === 'server') {
-        const serverId = String(body.serverId ?? '');
-        const { data: server } = serverId
-          ? await supabase.from('servers').select('id, name, price_ton, is_active').eq('id', serverId).maybeSingle()
-          : { data: null as any };
-        if (!server || !server.is_active) {
-          return new Response(JSON.stringify({ error: 'Server not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-        }
-        product = {
-          id: `server:${server.id}`,
-          title: `${server.name} — mining server`,
-          description: `Unlock the ${server.name} mining server.`,
-          stars: starsForTon(Number(server.price_ton)),
-          usdt: 0,
-        };
-      }
-
-      if (!product) {
-        return new Response(JSON.stringify({ error: 'Unknown product' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-      }
-
-      // Apply the player's tier discount to Stars purchases too. The percentage
-      // is always recomputed here so the client can never inflate it.
-      if (telegramId && (requested === 'server' || requested === 'ai_pro')) {
-        const { data: discountRow } = await supabase.rpc('get_payment_discount_for_telegram', {
-          _telegram_id: telegramId,
-        });
-        const pct = Math.min(Number((discountRow as Record<string, unknown> | null)?.discount_pct ?? 0) || 0, 50);
-        if (pct > 0) {
-          product = { ...product, stars: Math.max(1, Math.round(product.stars * (1 - pct / 100))) };
-        }
-      }
-
-
-      const payload = `${product.id}:${crypto.randomUUID()}`;
-      const { error: insErr } = await supabase.from('star_payments').insert({
-        profile_id: profileId,
-        telegram_id: telegramId,
-        product: product.id,
-        stars: product.stars,
-        payload,
-        status: 'pending',
-      });
-      if (insErr) {
-        return new Response(JSON.stringify({ error: insErr.message }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-      }
-
-      const invoice = await starsTg('createInvoiceLink', {
-        title: product.title.slice(0, 32),
-        description: product.description.slice(0, 255),
-        payload,
-        currency: 'XTR',
-        prices: [{ label: product.title.slice(0, 32), amount: product.stars }],
-      });
-
-      if (!invoice?.ok) {
-        return new Response(JSON.stringify({ error: invoice?.description ?? 'Could not create invoice' }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-      }
-
-      return new Response(JSON.stringify({ url: invoice.result, payload, stars: product.stars }), {
+    // Telegram Stars payments are disabled; do not credit successful_payment updates.
+    if (body.pre_checkout_query || body.message?.successful_payment) {
+      return new Response(JSON.stringify({ ok: true, ignored: true }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
@@ -645,7 +474,7 @@ export const handler = (async (req) => {
         }
 
         // Get welcome image from admin config (falls back to default Space banner)
-        const DEFAULT_WELCOME_IMAGE = 'https://space-miners-social-orbit.lovable.app/images/space-banner.jpg';
+        const DEFAULT_WELCOME_IMAGE = `https://space-miners-social-orbit.lovable.app${welcomeImageAsset.url}`;
         let welcomeImageUrl = DEFAULT_WELCOME_IMAGE;
         try {
           const { data: adminConfig } = await supabase
@@ -726,7 +555,7 @@ export const handler = (async (req) => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             url: webhookUrl,
-            allowed_updates: ['message', 'callback_query', 'pre_checkout_query'],
+            allowed_updates: ['message', 'callback_query'],
           }),
         });
         result = await response.json();
@@ -768,8 +597,8 @@ export const handler = (async (req) => {
   }
 });
 
-// ── Automated 4-hour notifications ──────────────────────────────────────────
-const COOLDOWN_HOURS = 4;
+// ── Automated hourly notifications ──────────────────────────────────────────
+const COOLDOWN_HOURS = 1;
 async function runAutoNotifications(supabase: any, BASE_URL: string) {
   const nowIso = new Date().toISOString();
   const cooldownIso = new Date(Date.now() - COOLDOWN_HOURS * 3600_000).toISOString();

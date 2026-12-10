@@ -3,8 +3,8 @@
 import { envGet } from "./env.server";
 import { corsHeaders } from "./cors.server";
 
-const CHANNEL_ID = -1002616088306;
-const BOT_USERNAME = "Noveaibot";
+const CHANNEL_ID = "@noveoi";
+const BOT_USERNAME = "Stobeeiobot";
 const APP_URL = "https://t.me/Stobeeiobot";
 
 const topics = [
@@ -26,7 +26,7 @@ async function generateText(apiKey: string, topic: { title: string; angle: strin
         {
           role: "system",
           content:
-            "You write short, punchy Telegram channel posts in English for a crypto play-to-earn app called Dogs. Style: clean, organized, 4-7 lines, use line breaks, NO emojis, NO hashtags. End with a clear call to action to open the bot.",
+            "You write short, punchy Telegram channel posts in English for a crypto play-to-earn app called Space. Style: clean, organized, 4-7 lines, use line breaks, NO emojis, NO hashtags. End with a clear call to action to open the bot.",
         },
         {
           role: "user",
@@ -49,7 +49,7 @@ async function generateImage(apiKey: string, topic: { title: string; angle: stri
         messages: [
           {
             role: "user",
-            content: `Vibrant, cinematic crypto-gaming poster illustration. Theme: ${topic.title}. ${topic.angle}. Dark navy background with warm amber and gold glow, futuristic dog mascot character, clean composition, no text, no logos, 16:9.`,
+            content: `Vibrant, cinematic crypto-gaming poster illustration. Theme: ${topic.title}. ${topic.angle}. Dark space background with violet and cyan glow, a planet and rocket emblem, clean composition, no text, no logos, 16:9.`,
           },
         ],
         modalities: ["image", "text"],

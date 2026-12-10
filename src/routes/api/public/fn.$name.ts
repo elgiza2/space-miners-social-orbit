@@ -10,14 +10,6 @@ const handle = async (request: Request, name: string): Promise<Response> => {
   if (!PUBLIC_FUNCTIONS.has(name)) return new Response("Not found", { status: 404, headers: corsHeaders });
   if (request.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  if (name === "telegram-bot") {
-    // From the browser the bot only creates Telegram Stars invoices; broadcasts and
-    // scheduled tasks are reserved for the cron route.
-    const body = (await request.clone().json().catch(() => null)) as Record<string, unknown> | null;
-    if (!body || body["action"] !== "starsInvoice" || "task" in body || "update_id" in body) {
-      return new Response("Forbidden", { status: 403, headers: corsHeaders });
-    }
-  }
   return runFunction(name, request);
 };
 

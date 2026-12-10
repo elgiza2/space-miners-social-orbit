@@ -9,8 +9,6 @@ import ServerArtwork from "@/components/ServerArtwork";
 import { useNftArt } from "@/hooks/use-nft-art";
 import { swr } from "@/lib/cache";
 import CachedImage from "@/components/CachedImage";
-import { payWithStars, starsForTon } from "@/lib/stars";
-import TelegramStar from "@/components/TelegramStar";
 import { useTonAddress, useTonConnectUI } from "@tonconnect/ui-react";
 import { PaymentError, sendTonPayment } from "@/lib/ton";
 import { purchaseServerForTelegram, purchaseServerWithBalance, verifyTonOnChain } from "@/lib/game-api";
@@ -42,7 +40,6 @@ const ServersPage = () => {
   const [servers, setServers] = useState<Server[]>([]);
   const [loading, setLoading] = useState(true);
   const [myNfts, setMyNfts] = useState<{ id: string; name: string; image_url: string }[]>([]);
-  const [starBusy, setStarBusy] = useState<string | null>(null);
   const [tonBusy, setTonBusy] = useState<string | null>(null);
   const [balanceBusy, setBalanceBusy] = useState<string | null>(null);
   const [tonConnectUI] = useTonConnectUI();
@@ -78,31 +75,6 @@ const ServersPage = () => {
     if (data) setMyNfts(data);
   };
 
-
-  const handleBuyWithStars = async (server: Server) => {
-    setStarBusy(server.id);
-    try {
-      const status = await payWithStars("server", user.profileId, user.telegramUser.id, {
-        serverId: server.id,
-      });
-      if (status === "paid") {
-        await refreshProfile();
-        toast({ title: "Purchase complete", description: `${server.name} added successfully` });
-      } else if (status === "cancelled") {
-        toast({ title: "Payment cancelled" });
-      } else {
-        toast({ title: "Finish the payment in Telegram" });
-      }
-    } catch (err) {
-      toast({
-        title: "Stars payment failed",
-        description: err instanceof Error ? err.message : "Please try again",
-        variant: "destructive",
-      });
-    } finally {
-      setStarBusy(null);
-    }
-  };
 
   const handleBuyWithBalance = async (server: Server) => {
     setBalanceBusy(server.id);
@@ -249,10 +221,10 @@ const ServersPage = () => {
                 </div>
 
 
-                <div className="mt-4 grid grid-cols-2 gap-2 px-4 pb-4">
+                <div className="mt-4 px-4 pb-4">
                   <button
                     type="button"
-                    className="btn-ink h-11 text-xs font-semibold"
+                    className="btn-ink h-11 w-full text-xs font-semibold"
                     onClick={() => void handleBuyWithTon(server)}
                     disabled={tonBusy === server.id}
                   >
@@ -269,21 +241,6 @@ const ServersPage = () => {
                     )}
                   </button>
 
-                  <button
-                    type="button"
-                    className="btn-ink-soft h-11 text-xs font-semibold"
-                    onClick={() => void handleBuyWithStars(server)}
-                    disabled={starBusy === server.id}
-                  >
-                    {starBusy === server.id ? (
-                      <span className="animate-pulse">Opening…</span>
-                    ) : (
-                      <span className="flex items-center justify-center gap-1.5">
-                        <TelegramStar className="h-3.5 w-3.5" />
-                        {starsForTon(priceFor(Number(server.price_ton))).toLocaleString()}
-                      </span>
-                    )}
-                  </button>
                 </div>
 
                 <div className="px-4 pb-4">
